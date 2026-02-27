@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SHIELD-TECH | Пост Охорони</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+:root{
+  --bg:#04080c;
+  --panel:#070e16;
+  --panel2:#0a1420;
+  --border:#0f2236;
+  --border2:#163348;
+  --accent:#00e5ff;
+  --accent2:#ff6600;
+  --accent3:#39ff14;
+  --danger:#ff1744;
+  --warn:#ffab00;
+  --text:#b0d4e8;
+  --dim:#2a5070;
+  --cam:#050c12;
+  --glow-c:0 0 16px rgba(0,229,255,0.5);
+  --glow-g:0 0 16px rgba(57,255,20,0.5);
+  --glow-r:0 0 20px rgba(255,23,68,0.6);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow-x:hidden;}
+
+body{
+  font-family:'Share Tech Mono',monospace;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 10% 20%,rgba(0,80,140,0.06) 0%,transparent 55%),
+    radial-gradient(ellipse at 90% 80%,rgba(0,150,100,0.04) 0%,transparent 50%);
+}
+
+/* CRT scanlines */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  background:repeating-linear-gradient(0deg,transparent,transparent 1px,rgba(0,0,0,0.06) 1px,rgba(0,0,0,0.06) 2px);
+}
+
+/* ═══════════ TOP STATUS BAR ═══════════ */
+#topbar{
+  background:linear-gradient(180deg,#050d15 0%,#070e18 100%);
+  border-bottom:1px solid var(--border2);
+  padding:0 12px;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  height:44px;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 20px rgba(0,0,0,0.8);
+}
+#topbar-left{display:flex;align-items:center;gap:8px;}
+#topbar-center{text-align:center;}
+#topbar-right{display:flex;align-items:center;justify-content:flex-end;gap:8px;}
+
+.tb-logo{
+  font-family:'Orbitron';font-weight:900;font-size:clamp(0.6rem,3vw,0.85rem);
+  color:var(--accent);letter-spacing:2px;
+  text-shadow:0 0 12px rgba(0,229,255,0.7);
+  white-space:nowrap;
+}
+.tb-sub{font-size:0.55rem;color:var(--dim);display:none;}
+@media(min-width:400px){.tb-sub{display:block;}}
+
+.tb-time{
+  font-family:'Orbitron';font-size:clamp(0.75rem,3.5vw,1rem);font-weight:700;
+  color:var(--accent3);text-shadow:var(--glow-g);letter-spacing:2px;
+}
+
+/* Grade pill */
+.grade-pill{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(0,0,0,0.4);
+  border:1px solid var(--border2);
+  border-radius:4px;padding:3px 8px;
+}
+.grade-pill .gp-label{font-size:0.55rem;color:var(--dim);}
+.grade-pill .gp-val{
+  font-family:'Orbitron';font-size:0.95rem;font-weight:900;
+  color:var(--accent3);text-shadow:var(--glow-g);
+  transition:color 0.3s;
+  min-width:18px;text-align:center;
+}
+.grade-pill .gp-max{font-size:0.55rem;color:var(--dim);}
+
+/* ═══════════ GRADE BAR ═══════════ */
+#grade-bar{
+  background:rgba(0,0,0,0.6);
+  border-bottom:1px solid var(--border);
+  padding:4px 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.gb-label{font-size:0.6rem;color:var(--dim);white-space:nowrap;}
+#grade-track{
+  flex:1;height:4px;background:rgba(255,255,255,0.04);
+  border-radius:2px;overflow:hidden;
+}
+#grade-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--danger),var(--warn),var(--accent3));
+  transition:width 0.5s ease;width:100%;
+}
+
+/* ═══════════ CAMERA GRID (background decoration) ═══════════ */
+#cam-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(2,1fr);
+  gap:2px;
+  padding:2px;
+  background:#000;
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  z-index:-1;
+  opacity:0.35;
+}
+.cam-cell{
+  background:var(--cam);
+  position:relative;overflow:hidden;
+}
+.cam-cell::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,40,20,0.08) 3px,rgba(0,40,20,0.08) 4px);
+}
+.cam-label{
+  position:absolute;top:4px;left:6px;
+  font-size:0.5rem;color:rgba(57,255,20,0.5);
+  font-family:'Share Tech Mono';letter-spacing:1px;
+}
+.cam-ts{
+  position:absolute;bottom:4px;right:6px;
+  font-size:0.45rem;color:rgba(57,255,20,0.4);
+  font-family:'Share Tech Mono';
+}
+.cam-rec{
+  position:absolute;top:4px;right:6px;
+  width:6px;height:6px;border-radius:50%;
+  background:var(--danger);
+  box-shadow:0 0 6px var(--danger);
+  animation:recBlink 1.5s infinite;
+}
+@keyframes recBlink{0%,100%{opacity:1}50%{opacity:0.2}}
+
+/* cam content lines */
+.cam-lines{position:absolute;inset:20% 10% 20% 10%;display:flex;flex-direction:column;justify-content:space-between;}
+.cam-line{height:1px;background:rgba(57,255,20,0.08);border-radius:1px;}
+.cam-static{
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(
+    90deg,
+    rgba(57,255,20,0.02) 0px,rgba(57,255,20,0.02) 1px,
+    transparent 1px,transparent 4px
+  );
+}
+/* Offline cam */
+.cam-cell.offline{background:#020406;}
+.cam-cell.offline .cam-label{color:rgba(255,23,68,0.5);}
+.cam-offline-text{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:0.45rem;color:rgba(255,23,68,0.4);
+  font-family:'Share Tech Mono';letter-spacing:1px;
+}
+
+/* ═══════════ MAIN APP ═══════════ */
+#app{
+  position:relative;z-index:1;
+  max-width:780px;margin:0 auto;
+  padding:10px 12px 50px;
+}
+
+/* ═══════════ SCREENS ═══════════ */
+.screen{display:none;animation:fadeIn 0.3s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════ INTRO ═══════════ */
+#intro-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:85vh;text-align:center;gap:14px;
+}
+#intro-screen.active{display:flex;}
+
+.intro-monitor-wall{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:3px;
+  width:min(260px,80vw);
+  background:#000;
+  padding:3px;
+  border:1px solid var(--border2);
+  border-radius:4px;
+  box-shadow:0 0 30px rgba(0,0,0,0.8), 0 0 60px rgba(0,229,255,0.08);
+  margin-bottom:4px;
+}
+.intro-cam{
+  aspect-ratio:4/3;background:var(--cam);
+  position:relative;overflow:hidden;
+  border-radius:2px;
+}
+.intro-cam.active-cam{
+  background:#020d06;
+  box-shadow:inset 0 0 20px rgba(57,255,20,0.1);
+}
+.intro-cam.dead-cam{background:#070407;}
+.intro-cam::after{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.15) 2px,rgba(0,0,0,0.15) 3px);
+}
+.intro-cam-dot{
+  position:absolute;top:3px;right:3px;width:4px;height:4px;
+  border-radius:50%;background:var(--accent3);
+  box-shadow:0 0 4px var(--accent3);
+  animation:recBlink 1.2s infinite;z-index:1;
+}
+.intro-cam.dead-cam .intro-cam-dot{background:var(--danger);animation:none;opacity:0.4;}
+.intro-cam-no{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:0.4rem;color:rgba(255,23,68,0.4);letter-spacing:1px;
+}
+
+.shield-title{
+  font-family:'Orbitron';font-weight:900;
+  font-size:clamp(1.1rem,6vw,2rem);
+  color:var(--accent);
+  text-shadow:var(--glow-c);
+  letter-spacing:3px;
+}
+.shield-sub{
+  font-size:clamp(0.65rem,2.5vw,0.8rem);
+  color:var(--dim);letter-spacing:3px;
+  text-transform:uppercase;
+  margin-top:-8px;
+}
+
+.briefing-box{
+  background:rgba(0,0,0,0.7);
+  border:1px solid var(--border2);
+  border-left:3px solid var(--accent2);
+  border-radius:6px;padding:12px 16px;
+  max-width:500px;width:100%;
+  font-size:clamp(0.75rem,2.5vw,0.88rem);
+  line-height:1.7;color:var(--text);text-align:left;
+}
+.briefing-box .bhead{
+  font-size:0.65rem;color:var(--accent2);letter-spacing:2px;
+  margin-bottom:8px;display:block;
+}
+.briefing-box strong{color:var(--accent2);}
+
+.rules-box{
+  background:rgba(0,0,0,0.5);
+  border:1px solid var(--border2);
+  border-radius:6px;padding:10px 14px;
+  max-width:380px;width:100%;text-align:left;
+  font-size:0.78rem;
+}
+.rules-box .rhead{font-size:0.6rem;color:var(--accent);letter-spacing:2px;margin-bottom:7px;display:block;}
+.rule-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(255,255,255,0.03);}
+.rule-row:last-child{border:none;}
+.rule-row span{font-size:0.72rem;}
+.rule-row span:last-child{font-family:'Orbitron';font-size:0.7rem;}
+
+/* ═══════════ LEVEL PANEL ═══════════ */
+.lvl-panel{
+  background:rgba(0,0,0,0.75);
+  border:1px solid var(--border2);
+  border-top:2px solid var(--accent);
+  border-radius:6px;
+  padding:10px 14px;
+  margin-bottom:10px;
+  display:flex;align-items:center;gap:10px;
+  backdrop-filter:blur(4px);
+}
+.lvl-badge{
+  font-family:'Orbitron';font-size:clamp(1rem,4vw,1.5rem);
+  font-weight:900;color:var(--accent);
+  text-shadow:var(--glow-c);min-width:40px;
+}
+.lvl-info h3{
+  font-family:'Orbitron';font-size:clamp(0.65rem,2.8vw,0.9rem);
+  color:var(--accent);letter-spacing:1px;
+}
+.lvl-info p{font-size:clamp(0.62rem,2.2vw,0.75rem);color:var(--dim);margin-top:2px;line-height:1.4;}
+
+/* ═══════════ PROGRESS ═══════════ */
+.prog-row{display:flex;gap:3px;margin:8px 0;}
+.prog-dot{flex:1;height:3px;border-radius:1px;background:var(--border2);transition:all 0.4s;}
+.prog-dot.done{background:var(--accent3);box-shadow:0 0 5px rgba(57,255,20,0.5);}
+.prog-dot.active{background:var(--accent);animation:pp 1s infinite;}
+@keyframes pp{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ═══════════ MISSION CARD ═══════════ */
+.mc{
+  background:rgba(4,12,20,0.9);
+  border:1px solid var(--border2);
+  border-radius:6px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  backdrop-filter:blur(8px);
+}
+.mc-head{
+  font-size:0.62rem;color:var(--accent2);
+  letter-spacing:2px;text-transform:uppercase;
+  margin-bottom:9px;
+  display:flex;align-items:center;gap:6px;
+}
+.mc-head::before{content:'▶';font-size:0.5rem;color:var(--accent2);}
+
+/* ═══════════ CAMERA WALL (Level 2) ═══════════ */
+.cam-wall{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;background:#000;
+  border:1px solid var(--border2);
+  border-radius:4px;overflow:hidden;
+  margin:8px 0;
+}
+.cam-wall-cell{
+  aspect-ratio:4/3;background:var(--cam);
+  position:relative;overflow:hidden;
+}
+.cam-wall-cell::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.1) 2px,rgba(0,0,0,0.1) 3px);
+}
+.cam-wall-cell .cwl{
+  position:absolute;bottom:2px;left:3px;
+  font-size:0.4rem;color:rgba(57,255,20,0.4);letter-spacing:1px;
+}
+.cam-wall-cell .cwr{
+  position:absolute;top:2px;right:3px;
+  width:4px;height:4px;border-radius:50%;
+  background:var(--accent3);animation:recBlink 1.5s infinite;
+  box-shadow:0 0 4px var(--accent3);
+}
+.cam-wall-cell.cam-no{background:#040208;}
+.cam-wall-cell.cam-no .cwr{background:var(--danger);animation:none;}
+.cam-wall-cell.cam-no::after{
+  content:'NO SIGNAL';position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.38rem;color:rgba(255,23,68,0.4);letter-spacing:1px;
+}
+.cam-wall-cell.cam-ok{
+  background:linear-gradient(135deg,#020a04,#040e06);
+}
+.cam-wall-cell.cam-ok .noise{
+  position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(0deg,rgba(57,255,20,0.015) 0px,rgba(57,255,20,0.015) 1px,transparent 1px,transparent 4px),
+    repeating-linear-gradient(90deg,rgba(57,255,20,0.01) 0px,rgba(57,255,20,0.01) 1px,transparent 1px,transparent 8px);
+}
+
+/* ═══════════ BUTTONS ═══════════ */
+.btn{
+  font-family:'Orbitron';font-size:clamp(0.6rem,2.5vw,0.8rem);
+  font-weight:700;letter-spacing:1.5px;
+  padding:10px 22px;
+  border:1px solid var(--accent);
+  background:rgba(0,229,255,0.06);
+  color:var(--accent);border-radius:4px;
+  cursor:pointer;transition:all 0.15s;
+  text-transform:uppercase;
+  min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+.btn:active{transform:scale(0.96);}
+.btn:hover{background:rgba(0,229,255,0.12);box-shadow:var(--glow-c);}
+.btn-g{border-color:var(--accent3);color:var(--accent3);background:rgba(57,255,20,0.06);}
+.btn-g:hover{background:rgba(57,255,20,0.12);box-shadow:var(--glow-g);}
+.btn-o{border-color:var(--accent2);color:var(--accent2);background:rgba(255,102,0,0.06);}
+.btn-r{border-color:var(--danger);color:var(--danger);background:rgba(255,23,68,0.06);}
+.btn-r:hover{box-shadow:var(--glow-r);}
+.btn-sm{padding:8px 12px;font-size:0.58rem;}
+.btn:disabled{opacity:0.3;cursor:not-allowed;}
+
+/* ═══════════ CABLE GRID ═══════════ */
+.cable-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;}
+@media(max-width:380px){.cable-grid{grid-template-columns:1fr;}}
+.cg-head{font-size:0.58rem;color:var(--dim);letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.cable-item{
+  background:rgba(0,0,0,0.5);
+  border:1px solid var(--border2);
+  border-radius:4px;padding:9px 11px;margin-bottom:5px;
+  cursor:pointer;font-size:clamp(0.72rem,2.3vw,0.82rem);
+  transition:all 0.15s;min-height:46px;line-height:1.4;
+}
+.cable-item:active{transform:scale(0.98);}
+.cable-item.selected{border-color:var(--accent);background:rgba(0,229,255,0.06);box-shadow:var(--glow-c);}
+.cable-item.matched{border-color:var(--accent3);background:rgba(57,255,20,0.05);cursor:default;}
+.cable-item.wrong-match{border-color:var(--danger);background:rgba(255,23,68,0.08);}
+
+/* ═══════════ STEPS ═══════════ */
+.steps-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;}
+.step-btn{
+  background:rgba(0,0,0,0.5);
+  border:1px solid var(--border2);
+  border-radius:4px;padding:9px 12px;
+  cursor:pointer;font-size:clamp(0.7rem,2.3vw,0.8rem);
+  transition:all 0.15s;
+  display:flex;align-items:center;gap:6px;min-height:42px;
+  font-family:'Share Tech Mono';
+}
+.step-btn:active{transform:scale(0.97);}
+.step-btn.used{opacity:0.25;pointer-events:none;}
+.step-btn.trap-hit{border-color:var(--danger);animation:trapFlash 0.4s ease;}
+@keyframes trapFlash{0%,100%{background:rgba(0,0,0,0.5)}50%{background:rgba(255,23,68,0.2)}}
+.drop-zone{
+  min-height:50px;border:1px dashed var(--border2);
+  border-radius:4px;padding:8px 12px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  font-size:0.68rem;color:var(--dim);margin:6px 0;
+  background:rgba(0,0,0,0.3);
+}
+.dropped-item{
+  background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.3);
+  border-radius:3px;padding:4px 8px;font-size:0.7rem;color:var(--accent);
+}
+
+/* ═══════════ QUIZ ═══════════ */
+.quiz-q{background:rgba(0,0,0,0.5);border:1px solid var(--border2);border-radius:5px;padding:12px;margin-bottom:10px;}
+.quiz-q h4{font-size:clamp(0.78rem,2.5vw,0.92rem);color:var(--text);margin-bottom:11px;line-height:1.5;font-family:'Share Tech Mono';}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+@media(max-width:400px){.quiz-opts{grid-template-columns:1fr;}}
+.qopt{
+  background:rgba(0,0,0,0.4);border:1px solid var(--border2);
+  border-radius:4px;padding:10px 11px;
+  cursor:pointer;font-size:clamp(0.72rem,2.3vw,0.82rem);
+  transition:all 0.15s;min-height:44px;
+  display:flex;align-items:center;line-height:1.3;
+  font-family:'Share Tech Mono';
+}
+.qopt:active:not(.disabled){background:rgba(0,229,255,0.05);}
+.qopt.sel-ok{border-color:var(--accent3);background:rgba(57,255,20,0.08);color:var(--accent3);}
+.qopt.sel-bad{border-color:var(--danger);background:rgba(255,23,68,0.08);color:#ff6680;}
+.qopt.show-ok{border-color:var(--accent3);}
+.qopt.disabled{cursor:default;}
+
+/* ═══════════ CHECKLIST ═══════════ */
+.chk-list{display:flex;flex-direction:column;gap:5px;margin:6px 0;}
+.chk-item{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,0,0,0.4);border:1px solid var(--border2);
+  border-radius:4px;padding:10px 12px;cursor:pointer;
+  transition:all 0.15s;font-size:clamp(0.75rem,2.3vw,0.85rem);min-height:44px;
+  font-family:'Share Tech Mono';
+}
+.chk-item.checked{border-color:var(--accent3);background:rgba(57,255,20,0.05);}
+.chk-cb{
+  width:18px;height:18px;border:1px solid var(--dim);
+  border-radius:3px;flex-shrink:0;display:flex;
+  align-items:center;justify-content:center;font-size:0.65rem;transition:all 0.15s;
+}
+.chk-item.checked .chk-cb{border-color:var(--accent3);background:var(--accent3);color:#000;font-weight:900;}
+
+/* ═══════════ FEEDBACK ═══════════ */
+.fb{border-radius:4px;padding:9px 12px;margin:7px 0;font-size:clamp(0.72rem,2.3vw,0.82rem);line-height:1.5;display:none;font-family:'Share Tech Mono';}
+.fb.show{display:block;}
+.fb.ok{background:rgba(57,255,20,0.06);border:1px solid rgba(57,255,20,0.3);color:var(--accent3);}
+.fb.err{background:rgba(255,23,68,0.06);border:1px solid rgba(255,23,68,0.3);color:#ff6680;}
+.fb.info{background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.2);color:var(--text);}
+
+/* ═══════════ INFO BOX ═══════════ */
+.info-box{
+  background:rgba(0,0,0,0.5);
+  border:1px solid var(--border2);
+  border-left:2px solid var(--accent2);
+  border-radius:4px;padding:10px 13px;
+  font-size:clamp(0.72rem,2.3vw,0.82rem);line-height:1.6;
+  color:var(--text);margin-bottom:10px;
+  font-family:'Share Tech Mono';
+}
+.info-box strong{color:var(--accent2);}
+
+/* ═══════════ TWO COL ═══════════ */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:500px){.two-col{grid-template-columns:1fr;}}
+
+/* ═══════════ MONITOR WIDGET ═══════════ */
+.mon-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px 0;}
+.mon-screen{
+  width:clamp(100px,36vw,150px);height:clamp(64px,23vw,96px);
+  background:#040a06;border:2px solid var(--border2);
+  border-radius:3px;display:flex;align-items:center;justify-content:center;
+  font-size:clamp(0.55rem,1.8vw,0.68rem);color:#1a3a1a;
+  transition:all 0.5s;position:relative;overflow:hidden;
+}
+.mon-screen::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 3px);
+}
+.mon-screen.on{background:#010d0a;border-color:var(--accent);color:var(--accent);box-shadow:var(--glow-c);}
+.mon-screen.cam-live{background:#010a02;border-color:var(--accent3);box-shadow:var(--glow-g);}
+.mon-stand{width:28px;height:12px;background:#0c1c0c;border-radius:0 0 3px 3px;}
+.mon-base{width:60px;height:5px;background:#0f1a0f;border-radius:2px;}
+.mon-status{font-size:0.6rem;color:var(--dim);text-align:center;margin-top:3px;}
+
+/* ═══════════ TIMER (L4) ═══════════ */
+.l4-timer{
+  font-family:'Orbitron';font-size:clamp(1rem,4vw,1.3rem);
+  font-weight:900;color:var(--warn);
+  text-shadow:0 0 10px rgba(255,171,0,0.6);
+}
+.l4-timer.red{color:var(--danger);animation:blink 0.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+/* ═══════════ NAV ═══════════ */
+.nav-row{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;}
+.nav-row .ml{margin-left:auto;}
+
+/* ═══════════ BLITZ ═══════════ */
+.blitz-bar-wrap{
+  display:flex;align-items:center;gap:8px;margin-bottom:10px;
+}
+.blitz-t{font-family:'Orbitron';font-size:1.1rem;font-weight:900;color:var(--warn);min-width:24px;}
+.blitz-track{flex:1;height:5px;background:rgba(255,255,255,0.04);border-radius:2px;overflow:hidden;border:1px solid var(--border);}
+#blitz-bar{height:100%;background:var(--warn);border-radius:2px;transition:width 1s linear;width:100%;}
+
+/* ═══════════ INCIDENT CARD ═══════════ */
+.incident-card{
+  background:rgba(20,2,4,0.9);
+  border:1px solid rgba(255,23,68,0.4);
+  border-left:3px solid var(--danger);
+  border-radius:4px;padding:12px 14px;margin-bottom:10px;
+  box-shadow:0 0 20px rgba(255,23,68,0.08);
+  animation:incPulse 2s ease-in-out infinite;
+}
+@keyframes incPulse{0%,100%{box-shadow:0 0 20px rgba(255,23,68,0.08)}50%{box-shadow:0 0 30px rgba(255,23,68,0.18)}}
+.inc-head{font-size:0.62rem;color:var(--danger);letter-spacing:2px;margin-bottom:7px;}
+.inc-body{font-size:clamp(0.75rem,2.5vw,0.85rem);line-height:1.7;color:var(--text);font-family:'Share Tech Mono';}
+
+/* ═══════════ ALERT ═══════════ */
+#alert-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:500;align-items:center;justify-content:center;padding:14px;}
+#alert-overlay.show{display:flex;animation:fadeIn 0.2s ease;}
+.alert-box{
+  background:#070e16;border:1px solid var(--danger);
+  border-radius:8px;padding:20px 22px;max-width:380px;width:100%;
+  text-align:center;box-shadow:var(--glow-r);
+  font-family:'Share Tech Mono';
+}
+.alert-box.ok-box{border-color:var(--accent3);box-shadow:var(--glow-g);}
+.alert-box h3{font-family:'Orbitron';font-size:clamp(0.9rem,4vw,1.1rem);margin-bottom:10px;}
+.alert-box.ok-box h3{color:var(--accent3);}
+.alert-box:not(.ok-box) h3{color:var(--danger);}
+.alert-box p{font-size:clamp(0.75rem,2.8vw,0.85rem);color:var(--text);margin-bottom:14px;line-height:1.6;}
+
+/* ═══════════ GAME OVER ═══════════ */
+#gameover-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,0.97);z-index:600;
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:16px;text-align:center;padding:20px;
+}
+#gameover-overlay.show{display:flex;animation:fadeIn 0.4s ease;}
+
+.go-screens{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  width:min(240px,75vw);background:#000;padding:2px;margin-bottom:8px;
+}
+.go-screen{
+  aspect-ratio:4/3;background:#050004;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.35rem;color:rgba(255,23,68,0.5);
+}
+
+.go-title{
+  font-family:'Orbitron';font-weight:900;
+  font-size:clamp(2.2rem,11vw,4rem);
+  color:var(--danger);
+  text-shadow:0 0 40px rgba(255,23,68,0.9),0 0 80px rgba(255,23,68,0.3);
+  letter-spacing:4px;
+  animation:goFlicker 1.2s infinite;
+}
+@keyframes goFlicker{0%,88%,90%,92%,100%{opacity:1}89%,91%{opacity:0.2}}
+.go-sub{font-size:clamp(0.72rem,3vw,0.9rem);color:var(--dim);max-width:320px;line-height:1.7;}
+.go-grade-box{
+  background:rgba(20,2,4,0.8);border:1px solid rgba(255,23,68,0.4);
+  border-radius:6px;padding:12px 24px;max-width:300px;width:100%;
+}
+.go-g-label{font-size:0.6rem;color:var(--dim);margin-bottom:3px;}
+.go-g-val{font-family:'Orbitron';font-size:clamp(2rem,9vw,3rem);font-weight:900;color:var(--danger);}
+.go-g-sub{font-size:0.65rem;color:var(--dim);}
+
+/* ═══════════ SCORE FLASH ═══════════ */
+.score-flash{
+  position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);
+  font-family:'Orbitron';font-size:clamp(2rem,9vw,3rem);font-weight:900;
+  pointer-events:none;z-index:400;color:var(--danger);
+  text-shadow:var(--glow-r);
+  animation:sFlash 0.9s ease-out forwards;
+}
+@keyframes sFlash{0%{opacity:1;transform:translate(-50%,-50%) scale(1.3);}100%{opacity:0;transform:translate(-50%,-130%) scale(0.7);}}
+
+/* ═══════════ FINAL ═══════════ */
+#final-screen{
+  text-align:center;min-height:85vh;
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+}
+#final-screen.active{display:flex;}
+
+.final-cam-wall{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;background:#000;padding:2px;
+  width:min(220px,70vw);
+  border:1px solid var(--accent3);
+  border-radius:4px;
+  box-shadow:var(--glow-g);margin-bottom:6px;
+}
+.final-cam{aspect-ratio:4/3;background:#011003;position:relative;overflow:hidden;}
+.final-cam::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.1) 2px,rgba(0,0,0,0.1) 3px);}
+.final-cam-dot{position:absolute;top:2px;right:2px;width:4px;height:4px;border-radius:50%;background:var(--accent3);box-shadow:0 0 4px var(--accent3);animation:recBlink 1s infinite;z-index:1;}
+
+.cert-wrap{
+  background:rgba(2,8,14,0.92);
+  border:1px solid var(--border2);
+  border-top:2px solid var(--accent3);
+  border-radius:6px;
+  padding:clamp(16px,4vw,32px) clamp(14px,4vw,40px);
+  max-width:480px;width:100%;
+  box-shadow:var(--glow-g);
+  position:relative;overflow:hidden;
+}
+.cert-wrap::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,transparent,transparent 30px,rgba(57,255,20,0.01) 30px,rgba(57,255,20,0.01) 31px);
+}
+.cert-title{font-family:'Orbitron';font-size:clamp(0.85rem,3.5vw,1.2rem);color:var(--accent3);letter-spacing:2px;margin-bottom:3px;}
+.cert-org{font-size:0.6rem;color:var(--dim);letter-spacing:3px;margin-bottom:12px;}
+.cert-body{font-size:clamp(0.72rem,2.3vw,0.82rem);color:var(--text);line-height:1.7;margin-bottom:12px;font-family:'Share Tech Mono';}
+.cert-grade-wrap{border:1px solid rgba(57,255,20,0.3);border-radius:4px;padding:12px;background:rgba(57,255,20,0.04);}
+.cert-g-label{font-size:0.58rem;color:var(--dim);margin-bottom:3px;}
+.cert-g-val{font-family:'Orbitron';font-size:clamp(2rem,8vw,2.8rem);font-weight:900;color:var(--accent3);}
+.cert-g-text{font-size:clamp(0.72rem,2.3vw,0.82rem);color:var(--text);margin-top:5px;font-family:'Share Tech Mono';}
+</style>
+</head>
+<body>
+
+<!-- ░░░ BACKGROUND CAMERA GRID ░░░ -->
+<div id="cam-grid">
+  <div class="cam-cell"><div class="cam-label">CAM-01 ВХІД</div><div class="cam-ts" id="ts1"></div><div class="cam-rec"></div><div class="cam-static"></div><div class="cam-lines"><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div></div></div>
+  <div class="cam-cell"><div class="cam-label">CAM-02 СКЛАД А</div><div class="cam-ts" id="ts2"></div><div class="cam-rec"></div><div class="cam-static"></div><div class="cam-lines"><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div></div></div>
+  <div class="cam-cell offline"><div class="cam-label">CAM-03 СКЛАД Б</div><div class="cam-rec"></div><div class="cam-offline-text">NO SIGNAL</div></div>
+  <div class="cam-cell"><div class="cam-label">CAM-04 ПЕРИМЕТР</div><div class="cam-ts" id="ts4"></div><div class="cam-rec"></div><div class="cam-static"></div><div class="cam-lines"><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div></div></div>
+  <div class="cam-cell"><div class="cam-label">CAM-05 ОФІС</div><div class="cam-ts" id="ts5"></div><div class="cam-rec"></div><div class="cam-static"></div><div class="cam-lines"><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div></div></div>
+  <div class="cam-cell offline"><div class="cam-label">CAM-06 ПАРК</div><div class="cam-rec"></div><div class="cam-offline-text">OFFLINE</div></div>
+  <div class="cam-cell"><div class="cam-label">CAM-07 СЕРВЕР</div><div class="cam-ts" id="ts7"></div><div class="cam-rec"></div><div class="cam-static"></div><div class="cam-lines"><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div><div class="cam-line"></div></div></div>
+  <div class="cam-cell"><div class="cam-label">CAM-08 ЗАПАСНИЙ</div><div class="cam-ts" id="ts8"></div><div class="cam-rec"></div><div class="cam-static"></div><div class="cam-lines"><div class="cam-line"></div><div class="cam-line"></div></div></div>
+</div>
+
+<!-- ░░░ TOP BAR ░░░ -->
+<div id="topbar">
+  <div id="topbar-left">
+    <div>
+      <div class="tb-logo">🛡 SHIELD-TECH</div>
+      <div class="tb-sub">ДИСПЕТЧЕРСЬКИЙ ПОСТ</div>
+    </div>
+  </div>
+  <div id="topbar-center">
+    <div class="tb-time" id="live-clock">--:--:--</div>
+  </div>
+  <div id="topbar-right">
+    <div class="grade-pill">
+      <span class="gp-label">ОЦІНКА</span>
+      <span class="gp-val" id="grade-val">12</span>
+      <span class="gp-max">/12</span>
+    </div>
+    <div class="grade-pill" style="border-color:rgba(0,229,255,0.3);">
+      <span class="gp-label">РІВЕНЬ</span>
+      <span class="gp-val" style="color:var(--accent);text-shadow:var(--glow-c);" id="hdr-level">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- GRADE BAR -->
+<div id="grade-bar">
+  <div class="gb-label">▌ ОЦІНКА:</div>
+  <div id="grade-track"><div id="grade-fill"></div></div>
+  <div style="font-size:0.55rem;color:var(--dim);white-space:nowrap;">12 MAX</div>
+</div>
+
+<div id="app">
+
+<!-- ░░░ INTRO ░░░ -->
+<div id="intro-screen" class="screen active">
+  <div class="intro-monitor-wall">
+    <div class="intro-cam active-cam"><div class="intro-cam-dot"></div></div>
+    <div class="intro-cam active-cam"><div class="intro-cam-dot"></div></div>
+    <div class="intro-cam dead-cam"><div class="intro-cam-dot"></div><div class="intro-cam-no">NO SIG</div></div>
+    <div class="intro-cam active-cam"><div class="intro-cam-dot"></div></div>
+    <div class="intro-cam dead-cam"><div class="intro-cam-dot"></div><div class="intro-cam-no">OFFLINE</div></div>
+    <div class="intro-cam active-cam"><div class="intro-cam-dot"></div></div>
+  </div>
+  <div class="shield-title">МОНТАЖ ПОСТА ОХОРОНИ</div>
+  <div class="shield-sub">SHIELD-TECH · ПРАКТИЧНА РОБОТА · ПТУ</div>
+  <div class="briefing-box">
+    <span class="bhead">▶ ОПЕРАТИВНИЙ БРИФІНГ</span>
+    Ви — бригада техніків охоронної компанії <strong>«SHIELD-TECH»</strong>. Термінове завдання: змонтувати диспетчерський пост відеоспостереження. 2 камери вже <strong>offline</strong>.<br><br>
+    Пройдіть <strong>4 рівні</strong>: монтаж, налаштування, діагностика та аварійна ситуація.
+  </div>
+  <div class="rules-box">
+    <span class="rhead">📊 СИСТЕМА ОЦІНЮВАННЯ</span>
+    <div class="rule-row"><span>Початкова оцінка</span><span style="color:var(--accent3)">12</span></div>
+    <div class="rule-row"><span>Помилка / неправильна відповідь</span><span style="color:var(--danger)">−1</span></div>
+    <div class="rule-row"><span>Груба помилка</span><span style="color:var(--danger)">−2</span></div>
+    <div class="rule-row"><span style="color:var(--danger);">⛔ Менше 6 балів</span><span style="color:var(--danger)">КІНЕЦЬ ГРИ</span></div>
+  </div>
+  <button class="btn" onclick="startGame()">▶ РОЗПОЧАТИ МІСІЮ</button>
+</div>
+
+<!-- ░░░ LEVEL 1 ░░░ -->
+<div id="level1-screen" class="screen">
+  <div class="lvl-panel">
+    <div class="lvl-badge">L1</div>
+    <div class="lvl-info">
+      <h3>🔌 МОНТАЖ ПОСТА</h3>
+      <p>Ідентифікуйте кабелі та виконайте монтаж у правильному порядку</p>
+    </div>
+  </div>
+  <div class="prog-row"><div class="prog-dot active"></div><div class="prog-dot"></div><div class="prog-dot"></div><div class="prog-dot"></div></div>
+
+  <!-- BLITZ -->
+  <div class="mc" id="l1-blitz">
+    <div class="mc-head">БЛІЦ — ІДЕНТИФІКАЦІЯ КАБЕЛІВ</div>
+    <p style="font-size:0.72rem;color:var(--text);margin-bottom:8px;">Визначте тип кабелю за характеристиками. <span style="color:var(--warn)">30 сек</span> на питання!</p>
+    <div class="blitz-bar-wrap">
+      <span style="font-size:0.6rem;color:var(--dim);">ЧАС:</span>
+      <span class="blitz-t" id="blitz-timer">30</span>
+      <div class="blitz-track"><div id="blitz-bar"></div></div>
+    </div>
+    <div id="blitz-container"></div>
+    <div class="fb" id="fb-blitz"></div>
+  </div>
+
+  <!-- CABLES -->
+  <div class="mc" id="l1-task1" style="display:none">
+    <div class="mc-head">ЗАВДАННЯ 1 — ПІДБІР КАБЕЛІВ</div>
+    <p style="font-size:0.72rem;color:var(--text);margin-bottom:9px;">Назви <span style="color:var(--danger)">приховані</span>. Визначте тип за технічними даними. Порт → Кабель. За помилку −1.</p>
+    <div class="cable-grid">
+      <div>
+        <div class="cg-head">▌ ПОРТИ МОНІТОРА</div>
+        <div class="cable-item" id="port-hdmi" onclick="selectPort('hdmi')">
+          <span style="font-size:0.8rem;color:var(--accent);font-family:'Orbitron';">PORT-A</span><br>
+          <span style="font-size:0.65rem;color:var(--dim);">Трапеція • Цифровий A/V</span>
+        </div>
+        <div class="cable-item" id="port-vga" onclick="selectPort('vga')">
+          <span style="font-size:0.8rem;color:var(--accent2);font-family:'Orbitron';">PORT-B</span><br>
+          <span style="font-size:0.65rem;color:var(--dim);">D-sub синій • Аналог</span>
+        </div>
+        <div class="cable-item" id="port-dp" onclick="selectPort('dp')">
+          <span style="font-size:0.8rem;color:var(--accent3);font-family:'Orbitron';">PORT-C</span><br>
+          <span style="font-size:0.65rem;color:var(--dim);">Прямокут. зрізаний • Цифр.</span>
+        </div>
+      </div>
+      <div>
+        <div class="cg-head">▌ КАБЕЛІ (???)</div>
+        <div class="cable-item" id="cable-hdmi" onclick="selectCable('hdmi')">
+          <span style="font-size:0.68rem;color:var(--text);">19 контактів • 2 ряди<br>Audio+Video цифровий<br>4K@60Hz</span>
+        </div>
+        <div class="cable-item" id="cable-dp" onclick="selectCable('dp')">
+          <span style="font-size:0.68rem;color:var(--text);">20 контактів • зрізаний<br>Video only • MST<br>8K@60Hz</span>
+        </div>
+        <div class="cable-item" id="cable-vga" onclick="selectCable('vga')">
+          <span style="font-size:0.68rem;color:var(--text);">15 контактів • 3 ряди<br>Аналоговий video<br>2048×1536</span>
+        </div>
+      </div>
+    </div>
+    <div class="fb" id="fb-cable"></div>
+  </div>
+
+  <!-- ORDER -->
+  <div class="mc" id="l1-task2" style="display:none">
+    <div class="mc-head">ЗАВДАННЯ 2 — ПОРЯДОК МОНТАЖУ</div>
+    <p style="font-size:0.72rem;color:var(--text);margin-bottom:4px;">Оберіть <span style="color:var(--warn)">5 правильних кроків</span> і розташуйте у вірній послідовності.</p>
+    <p style="font-size:0.65rem;color:var(--dim);margin-bottom:9px;">Серед кроків є пастки! За пастку −1. За невірний порядок −2.</p>
+    <div class="steps-grid" id="steps-available"></div>
+    <div style="font-size:0.58rem;color:var(--dim);margin:5px 0 3px;">▌ ОБРАНА ПОСЛІДОВНІСТЬ (5 кроків):</div>
+    <div class="drop-zone" id="drop-order">Натискайте кроки вище...</div>
+    <div class="fb" id="fb-order"></div>
+    <div class="nav-row">
+      <button class="btn btn-o btn-sm" onclick="resetOrder()">↺ СКИНУТИ</button>
+      <button class="btn btn-sm ml" onclick="checkOrder()">ПЕРЕВІРИТИ ▶</button>
+    </div>
+  </div>
+
+  <div id="l1-next" style="display:none">
+    <div class="nav-row"><button class="btn btn-g ml" onclick="goLevel(2)">РІВЕНЬ 2 ▶</button></div>
+  </div>
+</div>
+
+<!-- ░░░ LEVEL 2 ░░░ -->
+<div id="level2-screen" class="screen">
+  <div class="lvl-panel">
+    <div class="lvl-badge">L2</div>
+    <div class="lvl-info"><h3>⚙️ НАЛАШТУВАННЯ</h3><p>Введіть монітори в режим відеоспостереження</p></div>
+  </div>
+  <div class="prog-row"><div class="prog-dot done"></div><div class="prog-dot active"></div><div class="prog-dot"></div><div class="prog-dot"></div></div>
+
+  <div class="two-col">
+    <div>
+      <!-- Camera wall preview -->
+      <div style="font-size:0.6rem;color:var(--dim);margin-bottom:4px;">▌ СТАН КАМЕР</div>
+      <div class="cam-wall" id="cam-wall-l2">
+        <div class="cam-wall-cell cam-no" id="cw1"><div class="cwl">CAM-01</div><div class="cwr"></div></div>
+        <div class="cam-wall-cell cam-no" id="cw2"><div class="cwl">CAM-02</div><div class="cwr"></div></div>
+        <div class="cam-wall-cell cam-no" id="cw3"><div class="cwl">CAM-03</div><div class="cwr"></div></div>
+        <div class="cam-wall-cell cam-no" id="cw4"><div class="cwl">CAM-04</div><div class="cwr"></div></div>
+        <div class="cam-wall-cell cam-no" id="cw5"><div class="cwl">CAM-05</div><div class="cwr"></div></div>
+        <div class="cam-wall-cell cam-no" id="cw6"><div class="cwl">CAM-06</div><div class="cwr"></div></div>
+      </div>
+      <div class="mon-wrap">
+        <div class="mon-screen" id="mon-screen"></div>
+        <div class="mon-stand"></div><div class="mon-base"></div>
+      </div>
+      <div class="mon-status" id="mon-status">МОНІТОР ВИМКНЕНИЙ</div>
+    </div>
+    <div>
+      <div class="mc">
+        <div class="mc-head">КРОКИ НАЛАШТУВАННЯ</div>
+        <div class="chk-list">
+          <div class="chk-item" id="set-power" onclick="doSetting('power')"><div class="chk-cb">✓</div><span>1. Увімкнути монітор</span></div>
+          <div class="chk-item" id="set-signal" onclick="doSetting('signal')"><div class="chk-cb">✓</div><span>2. Обрати вхід HDMI</span></div>
+          <div class="chk-item" id="set-res" onclick="doSetting('res')"><div class="chk-cb">✓</div><span>3. Роздільна здатність 1920×1080</span></div>
+          <div class="chk-item" id="set-bright" onclick="doSetting('bright')"><div class="chk-cb">✓</div><span>4. Яскравість 70%, контраст 60%</span></div>
+          <div class="chk-item" id="set-test" onclick="doSetting('test')"><div class="chk-cb">✓</div><span>5. Тест зображення</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mc" id="l2-quiz" style="display:none">
+    <div class="mc-head">ПЕРЕВІРКА ЗНАНЬ</div>
+    <div id="l2-quiz-container"></div>
+    <div class="fb" id="fb-l2quiz"></div>
+    <div class="nav-row"><button class="btn btn-o btn-sm ml" id="l2-check-btn" onclick="checkL2Quiz()">ПЕРЕВІРИТИ ▶</button></div>
+  </div>
+  <div id="l2-next" style="display:none">
+    <div class="nav-row"><button class="btn btn-g ml" onclick="goLevel(3)">РІВЕНЬ 3 ▶</button></div>
+  </div>
+</div>
+
+<!-- ░░░ LEVEL 3 ░░░ -->
+<div id="level3-screen" class="screen">
+  <div class="lvl-panel" style="border-top-color:var(--danger);">
+    <div class="lvl-badge" style="color:var(--danger);text-shadow:var(--glow-r);">L3</div>
+    <div class="lvl-info"><h3 style="color:var(--danger);">🕵️ ДІАГНОСТИКА</h3><p>CAM-03 offline — знайдіть причину несправності!</p></div>
+  </div>
+  <div class="prog-row"><div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot active"></div><div class="prog-dot"></div></div>
+
+  <!-- Cam wall with one offline highlighted -->
+  <div class="cam-wall" style="max-width:340px;margin-bottom:10px;">
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-01</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-02</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-no" style="border:1px solid rgba(255,23,68,0.5);box-shadow:inset 0 0 10px rgba(255,23,68,0.15);"><div class="cwl" style="color:rgba(255,23,68,0.7);">⚠ CAM-03</div><div class="cwr" style="background:var(--danger);animation:none;"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-04</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-05</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-06</div><div class="cwr"></div></div>
+  </div>
+
+  <div class="info-box"><strong>⚠ СИТУАЦІЯ:</strong> CAM-03 (Склад Б) не передає сигнал. Монітор показує «NO SIGNAL». Пройдіть чек-лист. За невірне рішення −2 бали.</div>
+
+  <div class="two-col">
+    <div class="mc">
+      <div class="mc-head">ЧЕК-ЛИСТ ДІАГНОСТИКИ</div>
+      <div class="chk-list" id="diag-list">
+        <div class="chk-item" onclick="diagCheck(this,'power')"><div class="chk-cb"></div><span>Чи є живлення 220В?</span></div>
+        <div class="chk-item" onclick="diagCheck(this,'cable')"><div class="chk-cb"></div><span>Чи щільно підключено кабель?</span></div>
+        <div class="chk-item" onclick="diagCheck(this,'signal')"><div class="chk-cb"></div><span>Чи обрано правильний сигнал?</span></div>
+        <div class="chk-item" onclick="diagCheck(this,'driver')"><div class="chk-cb"></div><span>Чи встановлені драйвери?</span></div>
+        <div class="chk-item" onclick="diagCheck(this,'damage')"><div class="chk-cb"></div><span>Чи немає пошкоджень кабелю?</span></div>
+      </div>
+    </div>
+    <div class="mc" id="diag-question" style="display:none">
+      <div class="mc-head">ВИРІШЕННЯ ПРОБЛЕМИ</div>
+      <div id="diag-q-container"></div>
+    </div>
+  </div>
+
+  <div id="l3-next" style="display:none">
+    <div class="nav-row"><button class="btn btn-g ml" onclick="goLevel(4)">ФІНАЛЬНИЙ РІВЕНЬ ▶</button></div>
+  </div>
+</div>
+
+<!-- ░░░ LEVEL 4 ░░░ -->
+<div id="level4-screen" class="screen">
+  <div class="lvl-panel" style="border-top-color:var(--danger);animation:incPulse 2s infinite;">
+    <div class="lvl-badge" style="color:var(--danger);">L4</div>
+    <div class="lvl-info"><h3 style="color:var(--danger);">🚨 АВАРІЙНА СИТУАЦІЯ</h3><p>Тривога! Система під загрозою. Дійте негайно!</p></div>
+    <div style="margin-left:auto;flex-shrink:0;"><div class="l4-timer" id="l4-timer">10:00</div></div>
+  </div>
+  <div class="prog-row"><div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot done"></div><div class="prog-dot active"></div></div>
+
+  <!-- All cams flash red on this level -->
+  <div class="cam-wall" style="max-width:400px;margin-bottom:10px;">
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-01</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-02</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-no" style="border:1px solid rgba(255,23,68,0.6);"><div class="cwl" style="color:rgba(255,23,68,0.7);">⚠ CAM-03</div><div class="cwr" style="background:var(--danger);animation:recBlink 0.4s infinite;"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-04</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-05</div><div class="cwr"></div></div>
+    <div class="cam-wall-cell cam-ok"><div class="noise"></div><div class="cwl">CAM-06</div><div class="cwr"></div></div>
+  </div>
+
+  <div class="incident-card">
+    <div class="inc-head">▶ КАРТКА ІНЦИДЕНТУ — ПРІОРИТЕТ: КРИТИЧНИЙ</div>
+    <div class="inc-body" id="incident-text"></div>
+  </div>
+  <div class="mc">
+    <div class="mc-head">ВІДПОВІДІ НА ЗАПИТАННЯ</div>
+    <div id="l4-quiz-container"></div>
+    <div class="fb" id="fb-l4"></div>
+    <div class="nav-row"><button class="btn btn-r btn-sm ml" id="l4-submit" onclick="submitL4()">📤 НАДІСЛАТИ РІШЕННЯ</button></div>
+  </div>
+</div>
+
+<!-- ░░░ FINAL ░░░ -->
+<div id="final-screen" class="screen">
+  <div class="final-cam-wall">
+    <div class="final-cam"><div class="final-cam-dot"></div></div>
+    <div class="final-cam"><div class="final-cam-dot"></div></div>
+    <div class="final-cam"><div class="final-cam-dot"></div></div>
+    <div class="final-cam"><div class="final-cam-dot"></div></div>
+    <div class="final-cam"><div class="final-cam-dot"></div></div>
+    <div class="final-cam"><div class="final-cam-dot"></div></div>
+  </div>
+  <div style="font-family:'Orbitron';font-size:clamp(1rem,5vw,1.8rem);color:var(--accent3);text-shadow:var(--glow-g);letter-spacing:2px;">МІСІЮ ВИКОНАНО</div>
+  <div style="font-size:0.6rem;color:var(--dim);letter-spacing:3px;">ОБ'ЄКТ ПІД ОХОРОНОЮ · УСІ КАМЕРИ ОНЛАЙН</div>
+  <div class="cert-wrap">
+    <div class="cert-title">СЕРТИФІКАТ ГОТОВНОСТІ</div>
+    <div class="cert-org">SHIELD-TECH SECURITY SYSTEMS</div>
+    <div class="cert-body">Бригада техніків успішно змонтувала, налаштувала та ввела в експлуатацію диспетчерський пост відеоспостереження. Усі камери переведені в режим онлайн.</div>
+    <div class="cert-grade-wrap" id="cert-grade-box">
+      <div class="cert-g-label">ПІДСУМКОВА ОЦІНКА</div>
+      <div class="cert-g-val" id="final-grade">12</div>
+      <div style="font-size:0.58rem;color:var(--dim);margin-bottom:8px;">балів з 12</div>
+      <div id="final-stars" style="font-size:1.6rem;letter-spacing:4px;margin-bottom:6px;"></div>
+      <div class="cert-g-text" id="final-rating" style="font-size:clamp(0.78rem,2.5vw,0.92rem);font-weight:bold;letter-spacing:1px;"></div>
+    </div>
+  </div>
+  <button class="btn" onclick="restartGame()">🔄 НОВА МІСІЯ</button>
+</div>
+
+</div><!-- /app -->
+
+<!-- ALERT -->
+<div id="alert-overlay">
+  <div class="alert-box" id="alert-box">
+    <h3 id="alert-title"></h3>
+    <p id="alert-msg"></p>
+    <button class="btn btn-sm" onclick="closeAlert()">ЗРОЗУМІЛО</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div id="gameover-overlay">
+  <div class="go-screens">
+    <div class="go-screen">NO SIG</div><div class="go-screen">OFFLINE</div>
+    <div class="go-screen">ERROR</div><div class="go-screen">FAIL</div>
+  </div>
+  <div class="go-title">КІНЕЦЬ ГРИ</div>
+  <div class="go-sub">Оцінка впала нижче допустимого рівня.<br>Система безпеки не введена в експлуатацію.</div>
+  <div class="go-grade-box">
+    <div class="go-g-label">ЗАЛИШОК БАЛІВ</div>
+    <div class="go-g-val" id="go-grade">5</div>
+    <div class="go-g-sub">з 12 — об'єкт не захищений</div>
+  </div>
+  <button class="btn btn-r" onclick="restartGame()">🔄 СПРОБУВАТИ ЗНОВУ</button>
+</div>
+
+<script>
+// ======== LIVE CLOCK + TIMESTAMPS ========
+function updateClock() {
+  const now = new Date();
+  const t = now.toTimeString().slice(0,8);
+  const el = document.getElementById('live-clock');
+  if(el) el.textContent = t;
+  ['ts1','ts2','ts4','ts5','ts7','ts8'].forEach(id => {
+    const e = document.getElementById(id);
+    if(e) e.textContent = t;
+  });
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ======== STATE ========
+const MAX_GRADE = 12, GAMEOVER_AT = 6;
+let state = {
+  grade:MAX_GRADE, level:0,
+  cableMatches:{}, selectedPort:null,
+  stepOrder:[], settingsDone:{},
+  diagChecked:0, diagDone:false,
+  timerInterval:null, timerLeft:600,
+  l2QuizAnswered:{}, l4Ans:null, l4Sol:null,
+  gameOver:false
+};
+
+// ======== GRADE ========
+function updateGradeDisplay() {
+  const g = Math.max(0, state.grade);
+  const pct = (g/MAX_GRADE)*100;
+  document.getElementById('grade-fill').style.width = pct+'%';
+  document.getElementById('grade-val').textContent = g;
+  const v = document.getElementById('grade-val');
+  const f = document.getElementById('grade-fill');
+  if(g < GAMEOVER_AT){ v.style.color='var(--danger)'; f.style.background='linear-gradient(90deg,#1a0008,var(--danger))'; }
+  else if(g <= 8){ v.style.color='var(--warn)'; f.style.background='linear-gradient(90deg,var(--danger),var(--warn))'; }
+  else{ v.style.color='var(--accent3)'; f.style.background='linear-gradient(90deg,var(--danger),var(--warn),var(--accent3))'; }
+}
+function loseGrade(pts) {
+  if(state.gameOver) return;
+  state.grade = Math.max(0, state.grade-pts);
+  updateGradeDisplay();
+  showScoreFlash('−'+pts);
+  if(state.grade < GAMEOVER_AT) setTimeout(triggerGameOver, 400);
+}
+function showScoreFlash(txt) {
+  const d = document.createElement('div');
+  d.className = 'score-flash'; d.textContent = txt;
+  document.body.appendChild(d);
+  setTimeout(()=>d.remove(), 950);
+}
+function triggerGameOver() {
+  if(state.gameOver) return;
+  state.gameOver = true;
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  document.getElementById('go-grade').textContent = state.grade;
+  document.getElementById('gameover-overlay').classList.add('show');
+}
+
+// ======== UTILS ========
+function showAlert(title, msg, ok=false) {
+  document.getElementById('alert-title').textContent = title;
+  document.getElementById('alert-msg').textContent = msg;
+  document.getElementById('alert-box').className = 'alert-box'+(ok?' ok-box':'');
+  document.getElementById('alert-overlay').classList.add('show');
+}
+function closeAlert(){ document.getElementById('alert-overlay').classList.remove('show'); }
+function fb(id,msg,type){ const el=document.getElementById(id); if(!el)return; el.textContent=msg; el.className='fb show '+type; }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function updateHeader(l){ document.getElementById('hdr-level').textContent = l===0?'—':l+'/4'; }
+function gradeText(g){
+  if(g>=10) return '🌟🌟🌟 Відмінно! Майстер безпеки!';
+  if(g>=8)  return '🌟🌟 Добре! Кваліфікований технік.';
+  if(g>=6)  return '🌟 Задовільно. Потрібна практика.';
+  return '❌ Незадовільно.';
+}
+
+// ======== FLOW ========
+function startGame() {
+  state = {grade:MAX_GRADE,level:1,cableMatches:{},selectedPort:null,stepOrder:[],settingsDone:{},diagChecked:0,diagDone:false,timerInterval:null,timerLeft:600,l2QuizAnswered:{},l4Ans:null,l4Sol:null,gameOver:false};
+  updateGradeDisplay(); updateHeader(1); showScreen('level1-screen');
+  clearInterval(blitzTimer); blitzIdx=0; blitzCorrect=0; blitzTimerLeft=30;
+  document.getElementById('l1-blitz').style.display='block';
+  document.getElementById('l1-task1').style.display='none';
+  document.getElementById('blitz-timer').textContent='30';
+  document.getElementById('blitz-timer').style.color='var(--warn)';
+  document.getElementById('blitz-bar').style.width='100%';
+  const fbB=document.getElementById('fb-blitz'); if(fbB){fbB.className='fb';fbB.textContent='';}
+  setTimeout(initBlitz, 300);
+}
+function goLevel(n) {
+  if(state.gameOver) return;
+  state.level=n; updateHeader(n);
+  if(n===2){ showScreen('level2-screen'); initL2Quiz(); }
+  else if(n===3){ showScreen('level3-screen'); initDiagQuestion(); }
+  else if(n===4){ showScreen('level4-screen'); initL4(); startTimer(); }
+  else { showScreen('final-screen'); showFinal(); }
+}
+function restartGame() {
+  if(state.timerInterval) clearInterval(state.timerInterval);
+  clearInterval(blitzTimer);
+  document.getElementById('gameover-overlay').classList.remove('show');
+  document.getElementById('alert-overlay').classList.remove('show');
+  document.querySelectorAll('.chk-item').forEach(el=>el.classList.remove('checked'));
+
+  // Повністю відновлюємо оригінальний HTML кабелів (без назв!)
+  const portData = {
+    hdmi: { color:'var(--accent)',  label:'PORT-A', desc:'Трапеція • Цифровий A/V' },
+    vga:  { color:'var(--accent2)', label:'PORT-B', desc:'D-sub синій • Аналог' },
+    dp:   { color:'var(--accent3)', label:'PORT-C', desc:'Прямокут. зрізаний • Цифр.' },
+  };
+  const cableData = {
+    hdmi: '19 контактів • 2 ряди<br>Audio+Video цифровий<br>4K@60Hz',
+    dp:   '20 контактів • зрізаний<br>Video only • MST<br>8K@60Hz',
+    vga:  '15 контактів • 3 ряди<br>Аналоговий video<br>2048×1536',
+  };
+  Object.entries(portData).forEach(([id, d]) => {
+    const el = document.getElementById('port-'+id);
+    if(el){ el.className='cable-item'; el.innerHTML=`<span style="font-size:0.8rem;color:${d.color};font-family:'Orbitron';">${d.label}</span><br><span style="font-size:0.65rem;color:var(--dim);">${d.desc}</span>`; }
+  });
+  Object.entries(cableData).forEach(([id, html]) => {
+    const el = document.getElementById('cable-'+id);
+    if(el){ el.className='cable-item'; el.innerHTML=`<span style="font-size:0.68rem;color:var(--text);">${html}</span>`; }
+  });
+
+  resetOrder();
+  ['l1-task1','l1-task2','l1-next','l2-quiz','l2-next','l3-next','diag-question'].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.style.display='none';
+  });
+
+  // Монітор вимкнений = чорний екран, без тексту
+  const ms=document.getElementById('mon-screen');
+  if(ms){ ms.className='mon-screen'; ms.innerHTML=''; }
+  const mst=document.getElementById('mon-status'); if(mst)mst.textContent='МОНІТОР ВИМКНЕНИЙ';
+
+  ['fb-cable','fb-order','fb-l2quiz','fb-l4','fb-blitz'].forEach(id=>{const el=document.getElementById(id);if(el){el.className='fb';el.textContent='';}});
+  const lb=document.getElementById('l2-check-btn'); if(lb)lb.disabled=false;
+  // Reset cam wall
+  for(let i=1;i<=6;i++){const c=document.getElementById('cw'+i); if(c){c.className='cam-wall-cell cam-no'; c.innerHTML=`<div class="cwl">CAM-0${i}</div><div class="cwr"></div>`;}}
+  // Очистити фінальний екран
+  const fg=document.getElementById('final-grade'); if(fg){fg.textContent=''; fg.style.color='';}
+  const fs=document.getElementById('final-stars'); if(fs) fs.textContent='';
+  const fr=document.getElementById('final-rating'); if(fr){fr.textContent=''; fr.style.color='';}
+  const cb=document.getElementById('cert-grade-box'); if(cb){cb.style.borderColor=''; cb.style.background='';}
+
+  showScreen('intro-screen'); updateHeader(0);
+}
+
+// ======== BLITZ ========
+const BLITZ_QUESTIONS = [
+  { q:'Кабель має <strong>19 контактів</strong>, трапецієподібний роз\'єм, передає <strong>аудіо + відео</strong> цифрово. Що це?', opts:['VGA','HDMI','DisplayPort','DVI-D'], correct:1 },
+  { q:'Роз\'єм <strong>синього кольору</strong>, D-sub, <strong>15 контактів у 3 ряди</strong>, тільки аналоговий відеосигнал. Що це?', opts:['HDMI','DisplayPort','VGA','S-Video'], correct:2 },
+  { q:'Кабель з <strong>20 контактами</strong>, прямокутний із <strong>зрізаним кутом</strong>, підтримує MST. Що це?', opts:['HDMI 2.1','VGA','DVI-I','DisplayPort'], correct:3 }
+];
+let blitzIdx=0, blitzTimer=null, blitzTimerLeft=30, blitzCorrect=0;
+
+function initBlitz(){ blitzIdx=0; blitzCorrect=0; blitzTimerLeft=30; renderBlitzQ(); }
+function renderBlitzQ() {
+  if(blitzIdx>=BLITZ_QUESTIONS.length){ finishBlitz(); return; }
+  const q = BLITZ_QUESTIONS[blitzIdx];
+  blitzTimerLeft=30; clearInterval(blitzTimer);
+  const cont = document.getElementById('blitz-container');
+  cont.innerHTML=`<div class="quiz-q">
+    <div style="font-size:0.58rem;color:var(--dim);margin-bottom:6px;">ПИТАННЯ ${blitzIdx+1}/${BLITZ_QUESTIONS.length}</div>
+    <h4>${q.q}</h4>
+    <div class="quiz-opts" id="blitz-opts">${q.opts.map((o,i)=>`<div class="qopt" onclick="answerBlitz(${i})">${o}</div>`).join('')}</div>
+  </div>`;
+  updateBlitzBar();
+  blitzTimer=setInterval(()=>{
+    blitzTimerLeft--;
+    document.getElementById('blitz-timer').textContent=blitzTimerLeft;
+    updateBlitzBar();
+    if(blitzTimerLeft<=10) document.getElementById('blitz-timer').style.color='var(--danger)';
+    if(blitzTimerLeft<=0){
+      clearInterval(blitzTimer); loseGrade(1);
+      fb('fb-blitz','⏰ Час вийшов! −1 бал.','err');
+      highlightBC(q.correct);
+      setTimeout(()=>{ blitzIdx++; fb('fb-blitz','',''); document.getElementById('blitz-timer').style.color='var(--warn)'; renderBlitzQ(); },1800);
+    }
+  },1000);
+}
+function updateBlitzBar(){ const b=document.getElementById('blitz-bar'); if(b) b.style.width=(blitzTimerLeft/30*100)+'%'; }
+function answerBlitz(chosen) {
+  clearInterval(blitzTimer);
+  const q=BLITZ_QUESTIONS[blitzIdx];
+  const opts=document.querySelectorAll('#blitz-opts .qopt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  if(chosen===q.correct){ opts[chosen].classList.add('sel-ok'); blitzCorrect++; fb('fb-blitz','✅ Правильно!','ok'); }
+  else{ opts[chosen].classList.add('sel-bad'); highlightBC(q.correct); loseGrade(1); fb('fb-blitz','❌ Неправильно! −1 бал.','err'); }
+  setTimeout(()=>{ blitzIdx++; document.getElementById('blitz-timer').style.color='var(--warn)'; document.getElementById('blitz-timer').textContent='30'; fb('fb-blitz','',''); renderBlitzQ(); },1500);
+}
+function highlightBC(ci){ const opts=document.querySelectorAll('#blitz-opts .qopt'); if(opts[ci])opts[ci].classList.add('show-ok'); }
+function finishBlitz() {
+  clearInterval(blitzTimer);
+  document.getElementById('blitz-container').innerHTML=`<div style="text-align:center;padding:12px;font-size:0.8rem;color:var(--accent3);">✅ БЛІЦ ЗАВЕРШЕНО! Правильних: ${blitzCorrect}/${BLITZ_QUESTIONS.length}</div>`;
+  document.getElementById('blitz-timer').textContent='—';
+  document.getElementById('blitz-bar').style.width='0%';
+  fb('fb-blitz','Переходьте до підключення кабелів!','info');
+  setTimeout(()=>{ document.getElementById('l1-blitz').style.display='none'; document.getElementById('l1-task1').style.display='block'; },1800);
+}
+
+// ======== CABLES ========
+const CABLE_PAIRS={hdmi:'hdmi',vga:'vga',dp:'dp'};
+function selectPort(id) {
+  if(document.getElementById('port-'+id).classList.contains('matched')) return;
+  document.querySelectorAll('[id^="port-"]').forEach(el=>el.classList.remove('selected'));
+  state.selectedPort=id;
+  document.getElementById('port-'+id).classList.add('selected');
+  fb('fb-cable','👆 Оберіть кабель для цього порту.','info');
+}
+function selectCable(id) {
+  if(!state.selectedPort){showAlert('⚠️ Увага','Спочатку оберіть порт!');return;}
+  if(document.getElementById('cable-'+id).classList.contains('matched')) return;
+  const port=state.selectedPort;
+  const pEl=document.getElementById('port-'+port), cEl=document.getElementById('cable-'+id);
+  if(CABLE_PAIRS[port]===id){
+    pEl.classList.add('matched'); cEl.classList.add('matched');
+    const nm={hdmi:'HDMI',vga:'VGA',dp:'DisplayPort'};
+    const pnm={hdmi:'PORT-A = HDMI',vga:'PORT-B = VGA',dp:'PORT-C = DP'};
+    pEl.innerHTML=`<span style="font-size:0.78rem;color:var(--accent3);">✅ ${pnm[port]}</span>`;
+    cEl.innerHTML=`<span style="font-size:0.78rem;color:var(--accent3);">✅ ${nm[id]} кабель</span>`;
+    state.cableMatches[port]=id; state.selectedPort=null;
+    document.querySelectorAll('[id^="port-"]').forEach(el=>el.classList.remove('selected'));
+    const left=3-Object.keys(state.cableMatches).length;
+    if(left===0){
+      fb('fb-cable','✅ Всі кабелі підключено правильно!','ok');
+      setTimeout(()=>{ document.getElementById('l1-task2').style.display='block'; initSteps(); },800);
+    } else { fb('fb-cable',`✅ Вірно! Залишилось: ${left}`,'ok'); }
+  } else {
+    cEl.classList.add('wrong-match'); setTimeout(()=>cEl.classList.remove('wrong-match'),800);
+    fb('fb-cable','❌ Невірне з\'єднання! −1 бал.','err'); loseGrade(1);
+  }
+}
+
+// ======== STEPS ========
+const CORRECT_ORDER=['position','power','cable','turn','test'];
+const ALL_STEPS=[
+  {id:'position',label:'📐 Розмістити монітор на стійці',trap:false},
+  {id:'power',label:'🔋 Перевірити живлення 220В',trap:false},
+  {id:'cable',label:'🔌 Підключити відеокабель',trap:false},
+  {id:'turn',label:'▶️ Увімкнути монітор',trap:false},
+  {id:'test',label:'✅ Протестувати зображення',trap:false},
+  {id:'format',label:'💾 Відформатувати жорсткий диск',trap:true},
+  {id:'update',label:'🔄 Оновити BIOS',trap:true},
+  {id:'wifi',label:'📡 Налаштувати Wi-Fi роутер',trap:true},
+  {id:'sound',label:'🔊 Підключити акустичну систему',trap:true},
+];
+const STEP_LABELS={};
+ALL_STEPS.forEach(s=>STEP_LABELS[s.id]=s.label);
+
+function initSteps() {
+  const shuffled=[...ALL_STEPS].sort(()=>Math.random()-0.5);
+  const avail=document.getElementById('steps-available'); avail.innerHTML='';
+  shuffled.forEach(s=>{
+    const el=document.createElement('div');
+    el.className='step-btn'; el.dataset.id=s.id; el.dataset.trap=s.trap?'1':'0';
+    el.textContent=s.label; el.onclick=()=>tapStep(el);
+    avail.appendChild(el);
+  });
+}
+function tapStep(el) {
+  const id=el.dataset.id;
+  if(state.stepOrder.includes(id)) return;
+  if(state.stepOrder.length>=5){ fb('fb-order','⚠️ Лише 5 кроків! Скиньте та спробуйте.','info'); return; }
+  if(el.dataset.trap==='1'){
+    el.classList.add('trap-hit');
+    setTimeout(()=>el.classList.remove('trap-hit'),500);
+    fb('fb-order','🚨 Зайвий крок! Не потрібен при монтажі. −1 бал.','err');
+    loseGrade(1); return;
+  }
+  el.classList.add('used'); state.stepOrder.push(id);
+  const zone=document.getElementById('drop-order');
+  if(state.stepOrder.length===1) zone.innerHTML='';
+  const item=document.createElement('div'); item.className='dropped-item';
+  item.textContent=state.stepOrder.length+'. '+STEP_LABELS[id];
+  zone.appendChild(item);
+}
+function resetOrder() {
+  state.stepOrder=[];
+  const z=document.getElementById('drop-order'); if(z)z.textContent='Натискайте кроки вище...';
+  const a=document.getElementById('steps-available'); if(a)a.querySelectorAll('.step-btn').forEach(el=>{el.classList.remove('used','trap-hit');});
+  const f=document.getElementById('fb-order'); if(f){f.className='fb';f.textContent='';}
+}
+function checkOrder() {
+  if(state.stepOrder.length<5){fb('fb-order','⚠️ Оберіть рівно 5 кроків!','info');return;}
+  if(JSON.stringify(state.stepOrder)===JSON.stringify(CORRECT_ORDER)){
+    fb('fb-order','✅ Ідеальний порядок монтажу!','ok');
+    setTimeout(()=>{document.getElementById('l1-next').style.display='flex';},600);
+  } else {
+    fb('fb-order','❌ Невірний порядок! Розмістити → Живлення → Кабель → Увімкнути → Тест. −2 бали.','err');
+    loseGrade(2); resetOrder();
+  }
+}
+
+// ======== L2 SETTINGS ========
+const SETTINGS_ORDER=['power','signal','res','bright','test'];
+let camOnline=0;
+function doSetting(id) {
+  const idx=SETTINGS_ORDER.indexOf(id);
+  if(idx>0&&!state.settingsDone[SETTINGS_ORDER[idx-1]]){ showAlert('⚠️ Порядок','Спочатку виконайте попередній крок! −1 бал.'); loseGrade(1); return; }
+  if(state.settingsDone[id]) return;
+  state.settingsDone[id]=true;
+  document.getElementById('set-'+id).classList.add('checked');
+  const mon=document.getElementById('mon-screen'), mst=document.getElementById('mon-status');
+  if(id==='power'){ mon.className='mon-screen on'; mon.textContent='NO SIGNAL'; mst.textContent='МОНІТОР УВІМКНЕНИЙ'; }
+  if(id==='signal'){ mon.textContent='HDMI — SIGNAL OK'; mst.textContent='СИГНАЛ: HDMI'; }
+  if(id==='res'){ mon.textContent='1920×1080'; mst.textContent='РОЗДІЛЬНА ЗДАТНІСТЬ OK'; }
+  if(id==='bright'){ mon.textContent='VIDEO FEED'; mst.textContent='ЯСКРАВІСТЬ НАЛАШТОВАНА'; }
+  if(id==='test'){
+    mon.className='mon-screen cam-live';
+    mon.innerHTML='<span style="font-size:1.5rem;position:relative;z-index:1;">📹</span>';
+    mst.textContent='КАМЕРИ ПІДКЛЮЧЕНІ ✅';
+    // Bring cameras online one by one
+    let ci=1;
+    const camInterval=setInterval(()=>{
+      const cw=document.getElementById('cw'+ci);
+      if(cw){ cw.className='cam-wall-cell cam-ok'; cw.innerHTML=`<div class="noise"></div><div class="cwl">CAM-0${ci}</div><div class="cwr"></div>`; }
+      ci++;
+      if(ci>6){ clearInterval(camInterval); setTimeout(()=>{document.getElementById('l2-quiz').style.display='block';},400); }
+    },220);
+  }
+}
+
+const L2_QUESTIONS=[
+  {q:'Яка роздільна здатність Full HD?',opts:['800×600','1280×720','1920×1080','3840×2160'],correct:2},
+  {q:'Що зробити, якщо монітор показує "No Signal"?',opts:['Перезавантажити ПК','Перевірити вхідний сигнал у меню','Вимкнути монітор','Купити новий'],correct:1},
+  {q:'Який кабель передає аудіо та відео цифрово?',opts:['VGA','HDMI','COM-порт','USB-A'],correct:1}
+];
+function initL2Quiz(){
+  const cont=document.getElementById('l2-quiz-container'); cont.innerHTML='';
+  L2_QUESTIONS.forEach((q,qi)=>{
+    const d=document.createElement('div'); d.className='quiz-q';
+    d.innerHTML=`<h4>${qi+1}. ${q.q}</h4><div class="quiz-opts" id="q2-${qi}">`+q.opts.map((o,oi)=>`<div class="qopt" onclick="selectL2(${qi},${oi})">${o}</div>`).join('')+`</div>`;
+    cont.appendChild(d);
+  });
+}
+function selectL2(qi,oi){
+  if(state.l2QuizAnswered['locked'+qi]) return;
+  document.querySelectorAll(`#q2-${qi} .qopt`).forEach(el=>el.classList.remove('sel-ok','sel-bad'));
+  state.l2QuizAnswered[qi]=oi;
+  document.querySelectorAll(`#q2-${qi} .qopt`)[oi].classList.add('sel-ok');
+}
+function checkL2Quiz(){
+  let wrong=0;
+  L2_QUESTIONS.forEach((q,qi)=>{
+    const opts=document.querySelectorAll(`#q2-${qi} .qopt`);
+    opts.forEach(o=>{o.classList.add('disabled');o.style.cursor='default';});
+    state.l2QuizAnswered['locked'+qi]=true;
+    const ans=state.l2QuizAnswered[qi];
+    if(ans===undefined){opts[q.correct].classList.add('show-ok');wrong++;}
+    else if(ans===q.correct){opts[ans].className='qopt sel-ok disabled';}
+    else{opts[ans].className='qopt sel-bad disabled';opts[q.correct].classList.add('show-ok');wrong++;}
+  });
+  if(wrong>0){loseGrade(wrong);fb('fb-l2quiz',`Правильних: ${L2_QUESTIONS.length-wrong}/${L2_QUESTIONS.length}. −${wrong} бал(ів).`,wrong<2?'ok':'err');}
+  else{fb('fb-l2quiz','🌟 Ідеально! Всі відповіді вірні!','ok');}
+  setTimeout(()=>{document.getElementById('l2-next').style.display='block';},700);
+  document.getElementById('l2-check-btn').disabled=true;
+}
+
+// ======== L3 DIAG ========
+function diagCheck(el,key){
+  if(el.classList.contains('checked')) return;
+  el.classList.add('checked'); state.diagChecked++;
+  if(key==='cable'){ showAlert('⚠️ Знайдено!','Кабель не до кінця вставлений у порт монітора CAM-03!',true); state.diagDone=true; }
+  if(state.diagChecked>=5||state.diagDone) setTimeout(()=>{document.getElementById('diag-question').style.display='block';},400);
+}
+const DIAG_Q={q:'Яке рішення усуне несправність CAM-03?',opts:['Перевстановити Windows','Щільно вставити кабель і перевірити фіксатори','Замінити монітор','Вимкнути антивірус'],correct:1};
+function initDiagQuestion(){
+  document.getElementById('diag-q-container').innerHTML=`<div class="quiz-q"><h4>${DIAG_Q.q}</h4><div class="quiz-opts" id="diag-opts">`+DIAG_Q.opts.map((o,i)=>`<div class="qopt" onclick="answerDiag(${i})">${o}</div>`).join('')+`</div></div>`;
+}
+function answerDiag(i){
+  const opts=document.querySelectorAll('#diag-opts .qopt');
+  opts.forEach(o=>{o.classList.add('disabled');o.style.cursor='default';});
+  if(i===DIAG_Q.correct){
+    opts[i].className='qopt sel-ok disabled';
+    showAlert('✅ Правильно!','Кабель підключено щільно. CAM-03 повернуто в онлайн!',true);
+    setTimeout(()=>{document.getElementById('l3-next').style.display='block';},1200);
+  } else {
+    opts[i].className='qopt sel-bad disabled'; opts[DIAG_Q.correct].classList.add('show-ok');
+    loseGrade(2); showAlert('❌ Неправильно','Починайте завжди з перевірки підключення! −2 бали.');
+    setTimeout(()=>{if(!state.gameOver) document.getElementById('l3-next').style.display='block';},1200);
+  }
+}
+
+// ======== L4 EMERGENCY ========
+function initL4(){
+  document.getElementById('incident-text').textContent='🚨 CAM-03 (Склад №3) раптово зникла з ефіру. Охоронець повідомляє: 10 хвилин тому кабель випадково зачепили при обході. Всі інші камери працюють штатно.';
+  document.getElementById('l4-quiz-container').innerHTML=`
+    <div class="quiz-q"><h4>1. Яка найімовірніша причина втрати сигналу CAM-03?</h4>
+    <div class="quiz-opts" id="l4-opts">
+      <div class="qopt" onclick="selectL4(0)">Відключення електроенергії</div>
+      <div class="qopt" onclick="selectL4(1)">Від'єднання або несправність кабелю</div>
+      <div class="qopt" onclick="selectL4(2)">Поломка відеосервера</div>
+      <div class="qopt" onclick="selectL4(3)">Вірус у системі</div>
+    </div></div>
+    <div class="quiz-q" style="margin-top:8px"><h4>2. Ваші дії для відновлення CAM-03:</h4>
+    <div class="quiz-opts" id="l4-sol-opts">
+      <div class="qopt" onclick="selectL4sol(0)">Перезавантажити всю систему</div>
+      <div class="qopt" onclick="selectL4sol(1)">Перевірити та перепідключити кабель</div>
+      <div class="qopt" onclick="selectL4sol(2)">Викликати сервісний центр</div>
+      <div class="qopt" onclick="selectL4sol(3)">Доповісти керівнику та чекати</div>
+    </div></div>`;
+  state.l4Ans=null; state.l4Sol=null;
+}
+function selectL4(i){state.l4Ans=i;document.querySelectorAll('#l4-opts .qopt').forEach((el,idx)=>el.className='qopt'+(idx===i?' sel-ok':''));}
+function selectL4sol(i){state.l4Sol=i;document.querySelectorAll('#l4-sol-opts .qopt').forEach((el,idx)=>el.className='qopt'+(idx===i?' sel-ok':''));}
+function submitL4(){
+  clearInterval(state.timerInterval);
+  if(state.l4Ans===null||state.l4Sol===null){fb('fb-l4','⚠️ Оберіть відповіді на обидва питання!','info');return;}
+  let wrong=0;
+  if(state.l4Ans!==1) wrong++;
+  if(state.l4Sol!==1) wrong++;
+  [document.querySelectorAll('#l4-opts .qopt'),document.querySelectorAll('#l4-sol-opts .qopt')].forEach(opts=>{
+    opts.forEach(o=>{o.classList.add('disabled');o.style.cursor='default';});
+  });
+  document.querySelectorAll('#l4-opts .qopt')[1].classList.add('show-ok');
+  document.querySelectorAll('#l4-sol-opts .qopt')[1].classList.add('show-ok');
+  if(wrong>0) loseGrade(wrong);
+  if(!state.gameOver){
+    fb('fb-l4',wrong===0?'🌟 Відмінно! Обидві відповіді правильні!':'⚠️ Помилок: '+wrong+'. −'+wrong+' балів.',wrong===0?'ok':'err');
+    document.getElementById('l4-submit').disabled=false;
+    setTimeout(()=>{goLevel(5);},2000);
+  }
+}
+
+// ======== TIMER ========
+function startTimer(){
+  state.timerLeft=600; updateTimerDisplay();
+  state.timerInterval=setInterval(()=>{
+    if(state.gameOver){clearInterval(state.timerInterval);return;}
+    state.timerLeft--; updateTimerDisplay();
+    if(state.timerLeft<=0){
+      clearInterval(state.timerInterval); loseGrade(2);
+      if(!state.gameOver){ showAlert('⏰ Час вийшов!','Не вклались у ліміт. −2 бали.'); setTimeout(()=>{goLevel(5);},1800); }
+    }
+  },1000);
+}
+function updateTimerDisplay(){
+  const m=Math.floor(state.timerLeft/60).toString().padStart(2,'0');
+  const s=(state.timerLeft%60).toString().padStart(2,'0');
+  const el=document.getElementById('l4-timer'); if(!el)return;
+  el.textContent=m+':'+s;
+  el.className='l4-timer'+(state.timerLeft<=60?' red':'');
+}
+
+// ======== FINAL ========
+function showFinal(){
+  const g = Math.max(0, state.grade);
+  const gEl      = document.getElementById('final-grade');
+  const starsEl  = document.getElementById('final-stars');
+  const ratingEl = document.getElementById('final-rating');
+  const box      = document.getElementById('cert-grade-box');
+
+  if(!gEl) return;
+  gEl.textContent = g;
+
+  let stars, text, col, border;
+  if(g >= 10){
+    stars='⭐⭐⭐'; text='ВІДМІННО! МАЙСТЕР БЕЗПЕКИ';
+    col='var(--accent3)'; border='rgba(57,255,20,0.5)';
+  } else if(g >= 8){
+    stars='⭐⭐'; text='ДОБРЕ! КВАЛІФІКОВАНИЙ ТЕХНІК';
+    col='var(--accent)'; border='rgba(0,229,255,0.5)';
+  } else if(g >= 6){
+    stars='⭐'; text='ЗАДОВІЛЬНО. ПОТРІБНА ПРАКТИКА';
+    col='var(--warn)'; border='rgba(255,171,0,0.5)';
+  } else {
+    stars=''; text='НЕЗАДОВІЛЬНО';
+    col='var(--danger)'; border='rgba(255,23,68,0.5)';
+  }
+
+  gEl.style.color = col;
+  if(starsEl)  { starsEl.textContent  = stars; }
+  if(ratingEl) { ratingEl.textContent = text; ratingEl.style.color = col; }
+  if(box)      { box.style.borderColor = border; }
+}
+
+// Init
+updateGradeDisplay();
+</script>
+</body>
+</html>
